@@ -51,7 +51,7 @@ class TeamController extends AbstractController
             $em->persist($team);
             $em->flush();
 
-            return $this->redirect('/team/list');
+            return $this->redirect('/');
         }
 
         return $this->render('team/creator/new.html.twig', [
