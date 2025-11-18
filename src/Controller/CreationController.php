@@ -19,14 +19,6 @@ final class CreationController extends AbstractController
         return $this->render('creation/index.html.twig');
     }
 
-    #[Route('/create/team', name: 'app_creation_team')]
-    public function team(): Response
-    {
-        return $this->render('creation/team.html.twig', [
-            'controller_name' => 'CreationController',
-        ]);
-    }
-
     #[Route('/create/hunt', name: 'app_creation_hunt')]
     public function hunt(): Response
     {
