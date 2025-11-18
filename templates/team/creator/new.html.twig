@@ -14,12 +14,11 @@
     <div class="page-form">
         <div class="form-card">
 
-            <h1 class="form-title">Nouvelle équipe de créateurs</h1>
+            <h1 class="form-title">Créer une équipe de créateurs</h1>
 
             {{ form_start(form, {'attr': {'class': 'form-grid'}}) }}
             {{ form_errors(form) }}
 
-            {# Nom de l'équipe #}
             <div class="full">
                 {{ form_label(form.name) }}
                 {{ form_widget(form.name) }}
@@ -28,7 +27,6 @@
                 </div>
             </div>
 
-            {# Avatar / Logo #}
             <div class="full">
                 {% include 'components/_avatarUpload.html.twig' with { field: form.avatar } %}
                 <div class="form-error">
@@ -51,6 +49,12 @@
                     </div>
                 </div>
             </div>
+
+            <div class="actions full">
+                {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary btn-lg'}}) }}
+            </div>
+
+            {{ form_end(form) }}
         </div>
     </div>
 
