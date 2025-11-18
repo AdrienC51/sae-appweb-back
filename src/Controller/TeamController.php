@@ -1,51 +1,66 @@
 <?php
 
-namespace App\Controller;
+namespace App\Form;
 
-use App\Entity\Team;
 use App\Entity\TeamCreator;
-use App\Form\TeamCreatorType;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Constraints\File;
 
-final class TeamController extends AbstractController
+class TeamCreatorType extends AbstractType
 {
-    #[Route('/team', name: 'app_team')]
-    public function index(): Response
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        return $this->render('team/index.html.twig', [
-            'controller_name' => 'TeamController',
-        ]);
+        $builder
+            ->add('name', TextType::class, [
+                'label' => '*Nom de l\'équipe',
+                'required' => true,
+                'attr' => ['placeholder' => 'Les Explorateurs'],
+                'constraints' => [
+                    new Assert\NotBlank([
+                        'message' => 'Le nom de l\'équipe est obligatoire.',
+                    ]),
+                    new Assert\Length([
+                        'min' => 3,
+                        'max' => 60,
+                        'minMessage' => 'Le nom doit contenir au moins {{ limit }} caractères.',
+                    ]),
+                ],
+            ])
+
+            ->add('avatar', FileType::class, [
+                'label' => 'Avatar / Logo',
+                'mapped' => false,
+                'required' => false,
+                'attr' => [
+                    'class' => 'custom-file-input',
+                    'accept' => 'image/*',
+                ],
+                'constraints' => [
+                    new File([
+                        'maxSize' => '4M',
+                        'mimeTypes' => ['image/jpeg', 'image/png', 'image/webp'],
+                        'mimeTypesMessage' => 'Formats autorisés : JPEG, PNG, WEBP',
+                    ]),
+                ],
+            ])
+
+            ->add('save', SubmitType::class, [
+                'label' => 'Créer l\'équipe',
+                'attr' => ['class' => 'btn btn-primary btn-lg'],
+            ])
+        ;
     }
 
-    #[Route('/team/creator/new', name: 'app_team_create')]
-    public function create(Request $request, EntityManagerInterface $em): Response
+    public function configureOptions(OptionsResolver $resolver): void
     {
-        $team = new TeamCreator();
-
-        $form = $this->createForm(TeamCreatorType::class, $team);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted()) {
-            if (!$form->isValid()) {
-                dump($form->getErrors(true, false));
-                exit;
-            }
-        }
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($team);
-            $em->flush();
-
-            return $this->redirectToRoute('app_advertisement');
-        }
-
-        
+        $resolver->setDefaults([
+            'data_class' => TeamCreator::class,
+        ]);
     }
 }
