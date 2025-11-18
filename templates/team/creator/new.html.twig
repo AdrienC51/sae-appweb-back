@@ -1,20 +1,114 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello TeamController!{% endblock %}
+{% block title %}Créer une équipe{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ encore_entry_link_tags('app') }}
+{% endblock %}
 
 {% block body %}
-    <style>
-        .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-        .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-    </style>
+    <div class="page-form">
+        <div class="form-card">
+            <h1 class="form-title">Créer une équipe</h1>
 
-    <div class="example-wrapper">
-        <h1>Hello aaa ✅</h1>
+            {{ form_start(form, {'attr': {'class': 'form-grid'}}) }}
 
-        This friendly message is coming from:
-        <ul>
-            <li>Your controller at <code>/working/zerr0009/sae5.01_exelhunt/src/Controller/TeamController.php</code></li>
-            <li>Your template at <code>/working/zerr0009/sae5.01_exelhunt/templates/team/index.html.twig</code></li>
-        </ul>
+            {{ form_errors(form) }}
+
+            {# Nom (full) #}
+            <div class="form-row full">
+                {{ form_label(form.name) }}
+                {{ form_widget(form.name, {'attr': {'placeholder': 'Les Mousquetaires'}}) }}
+                <div class="form-error">{{ form_errors(form.name) }}</div>
+            </div>
+
+            {# Acronyme + Max membres côte à côte #}
+            <div class="form-row two-cols">
+                <div class="col">
+                    {{ form_label(form.acronym) }}
+                    {{ form_widget(form.acronym, {'attr': {'placeholder': 'LM'}}) }}
+                    <div class="form-error">{{ form_errors(form.acronym) }}</div>
+                </div>
+                <div class="col">
+                    {{ form_label(form.maxMembers) }}
+                    {{ form_widget(form.maxMembers, {'attr': {'min': 1, 'max': 100}}) }}
+                    <div class="form-error">{{ form_errors(form.maxMembers) }}</div>
+                </div>
+            </div>
+
+            {# Description (full) #}
+            <div class="form-row full">
+                {{ form_label(form.description) }}
+                {{ form_widget(form.description, {'attr': {'placeholder': 'Parlez de votre équipe...'}}) }}
+                <div class="form-error">{{ form_errors(form.description) }}</div>
+            </div>
+
+            {# Website + Private checkbox #}
+            <div class="form-row two-cols">
+                <div class="col">
+                    {{ form_label(form.website) }}
+                    {{ form_widget(form.website, {'attr': {'placeholder': 'https://example.com'}}) }}
+                    <div class="form-error">{{ form_errors(form.website) }}</div>
+                </div>
+                <div class="col">
+                    <div class="checkbox-field">
+                        {{ form_widget(form.isPrivate) }}
+                        {{ form_label(form.isPrivate) }}
+                        <div class="form-error">{{ form_errors(form.isPrivate) }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {# Logo upload (prévisualisation) #}
+            <div class="form-row full">
+                {{ form_label(form.logo) }}
+                {{ form_widget(form.logo, {'attr': {'id': 'team_logo_input', 'accept': 'image/*'}}) }}
+                <div class="form-error">{{ form_errors(form.logo) }}</div>
+                <div class="file-preview" style="margin-top:0.5rem;">
+                    <img id="team-logo-preview" src="" alt="Prévisualisation logo" style="max-width:200px;display:none;border:1px solid #ddd;padding:4px;">
+                </div>
+            </div>
+
+            {# Rendu des autres champs non explicitement listés (ex : hidden, roles, etc.) #}
+            {% for child in form %}
+                {% if child.vars.name not in ['_token','name','acronym','description','website','logo','maxMembers','isPrivate','save'] %}
+                    {% if not child.vars.rendered %}
+                        <div class="form-row">
+                            {{ form_label(child) }}
+                            {{ form_widget(child) }}
+                            <div class="form-error">{{ form_errors(child) }}</div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {# Actions / bouton submit #}
+            <div class="form-actions">
+                {% if form.save is defined %}
+                    {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary'}}) }}
+                {% else %}
+                    <button type="submit" class="btn btn-primary">Créer l'équipe</button>
+                {% endif %}
+            </div>
+
+            {{ form_end(form) }}
+        </div>
     </div>
+
+    {# JavaScript minimal pour prévisualiser le logo localement #}
+    <script>
+        (function(){
+            var input = document.getElementById('team_logo_input');
+            var preview = document.getElementById('team-logo-preview');
+            if (!input || !preview) return;
+            input.addEventListener('change', function(e){
+                var file = this.files && this.files[0];
+                if (!file) { preview.src = ''; preview.style.display = 'none'; return; }
+                var url = URL.createObjectURL(file);
+                preview.src = url;
+                preview.style.display = 'block';
+            });
+        })();
+    </script>
 {% endblock %}
