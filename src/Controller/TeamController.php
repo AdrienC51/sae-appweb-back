@@ -1,66 +1,61 @@
 <?php
 
-namespace App\Form;
+declare(strict_types=1);
+
+namespace App\Controller;
 
 use App\Entity\TeamCreator;
-use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\SubmitType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Constraints\File;
+use App\Form\TeamCreatorType;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
-class TeamCreatorType extends AbstractType
+class TeamController extends AbstractController
 {
-    public function buildForm(FormBuilderInterface $builder, array $options): void
+    #[Route('/team/creator/new', name: 'app_team_creator_new')]
+    public function new(Request $request, EntityManagerInterface $em): Response
     {
-        $builder
-            ->add('name', TextType::class, [
-                'label' => '*Nom de l\'équipe',
-                'required' => true,
-                'attr' => ['placeholder' => 'Les Explorateurs'],
-                'constraints' => [
-                    new Assert\NotBlank([
-                        'message' => 'Le nom de l\'équipe est obligatoire.',
-                    ]),
-                    new Assert\Length([
-                        'min' => 3,
-                        'max' => 60,
-                        'minMessage' => 'Le nom doit contenir au moins {{ limit }} caractères.',
-                    ]),
-                ],
-            ])
+        $team = new TeamCreator();
 
-            ->add('avatar', FileType::class, [
-                'label' => 'Avatar / Logo',
-                'mapped' => false,
-                'required' => false,
-                'attr' => [
-                    'class' => 'custom-file-input',
-                    'accept' => 'image/*',
-                ],
-                'constraints' => [
-                    new File([
-                        'maxSize' => '4M',
-                        'mimeTypes' => ['image/jpeg', 'image/png', 'image/webp'],
-                        'mimeTypesMessage' => 'Formats autorisés : JPEG, PNG, WEBP',
-                    ]),
-                ],
-            ])
+        $form = $this->createForm(TeamCreatorType::class, $team);
+        $form->handleRequest($request);
 
-            ->add('save', SubmitType::class, [
-                'label' => 'Créer l\'équipe',
-                'attr' => ['class' => 'btn btn-primary btn-lg'],
-            ])
-        ;
-    }
+        if ($form->isSubmitted()) {
+            if (!$form->isValid()) {
+                dump($form->getErrors(true, false));
+                exit;
+            }
+        }
 
-    public function configureOptions(OptionsResolver $resolver): void
-    {
-        $resolver->setDefaults([
-            'data_class' => TeamCreator::class,
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            $cropped = $request->request->get('avatar_cropped');
+
+            if ($cropped) {
+                $team->setAvatar($cropped);
+            } else {
+                $avatarFile = $form->get('avatar')->getData();
+                if ($avatarFile instanceof UploadedFile) {
+                    $mime = $avatarFile->getMimeType() ?? 'application/octet-stream';
+                    $content = file_get_contents($avatarFile->getPathname());
+                    $dataURL = sprintf('data:%s;base64,%s', $mime, base64_encode($content));
+                    $team->setAvatar($dataURL);
+                }
+            }
+
+            $team->setCreatedAt(new \DateTimeImmutable());
+
+            $em->persist($team);
+            $em->flush();
+
+            return $this->redirect('/team/list');
+        }
+
+        return $this->render('team/creator/new.html.twig', [
+            'form' => $form->createView(),
         ]);
     }
 }
