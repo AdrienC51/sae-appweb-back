@@ -2,8 +2,7 @@
 
 namespace App\Dto;
 
-use Symfony\Component\Validator\Constraints as Assert;
-class AddMemberToTeamResponse
+class RemoveMemberToTeamInput
 {
     #[Assert\NotBlank]
     public string $userId;
