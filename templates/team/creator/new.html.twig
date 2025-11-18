@@ -8,107 +8,54 @@
 {% endblock %}
 
 {% block body %}
+
+    {% include 'components/_header.html.twig' %}
+
     <div class="page-form">
         <div class="form-card">
-            <h1 class="form-title">Créer une équipe</h1>
+
+            <h1 class="form-title">Nouvelle équipe de créateurs</h1>
 
             {{ form_start(form, {'attr': {'class': 'form-grid'}}) }}
-
             {{ form_errors(form) }}
 
-            {# Nom (full) #}
-            <div class="form-row full">
+            <div class="full">
                 {{ form_label(form.name) }}
-                {{ form_widget(form.name, {'attr': {'placeholder': 'Les Mousquetaires'}}) }}
-                <div class="form-error">{{ form_errors(form.name) }}</div>
-            </div>
-
-            {# Acronyme + Max membres côte à côte #}
-            <div class="form-row two-cols">
-                <div class="col">
-                    {{ form_label(form.acronym) }}
-                    {{ form_widget(form.acronym, {'attr': {'placeholder': 'LM'}}) }}
-                    <div class="form-error">{{ form_errors(form.acronym) }}</div>
-                </div>
-                <div class="col">
-                    {{ form_label(form.maxMembers) }}
-                    {{ form_widget(form.maxMembers, {'attr': {'min': 1, 'max': 100}}) }}
-                    <div class="form-error">{{ form_errors(form.maxMembers) }}</div>
+                {{ form_widget(form.name) }}
+                <div class="form-error">
+                    {{ form_errors(form.name) }}
                 </div>
             </div>
 
-            {# Description (full) #}
-            <div class="form-row full">
-                {{ form_label(form.description) }}
-                {{ form_widget(form.description, {'attr': {'placeholder': 'Parlez de votre équipe...'}}) }}
-                <div class="form-error">{{ form_errors(form.description) }}</div>
+            <div class="full">
+                {% include 'components/_avatarUpload.html.twig' with { field: form.avatar } %}
+                <div class="form-error">
+                    {{ form_errors(form.avatar) }}
+                </div>
             </div>
 
-            {# Website + Private checkbox #}
-            <div class="form-row two-cols">
-                <div class="col">
-                    {{ form_label(form.website) }}
-                    {{ form_widget(form.website, {'attr': {'placeholder': 'https://example.com'}}) }}
-                    <div class="form-error">{{ form_errors(form.website) }}</div>
-                </div>
-                <div class="col">
-                    <div class="checkbox-field">
-                        {{ form_widget(form.isPrivate) }}
-                        {{ form_label(form.isPrivate) }}
-                        <div class="form-error">{{ form_errors(form.isPrivate) }}</div>
+            <input type="hidden" id="avatar-cropped" name="avatar_cropped">
+
+            <div id="avatar-modal" class="avatar-modal hidden">
+                <div class="avatar-dialog">
+                    <div class="avatar-crop-area" id="avatar-crop">
+                        <img id="avatar-crop-image" draggable="false" alt="avatar">
+                        <div class="avatar-circle"></div>
+                    </div>
+                    <div class="avatar-actions">
+                        <input type="range" id="avatar-zoom" min="0.5" max="3" step="0.01" value="1">
+                        <button type="button" class="btn btn-secondary" id="avatar-cancel">Annuler</button>
+                        <button type="button" class="btn btn-primary" id="avatar-apply">Utiliser</button>
                     </div>
                 </div>
             </div>
 
-            {# Logo upload (prévisualisation) #}
-            <div class="form-row full">
-                {{ form_label(form.logo) }}
-                {{ form_widget(form.logo, {'attr': {'id': 'team_logo_input', 'accept': 'image/*'}}) }}
-                <div class="form-error">{{ form_errors(form.logo) }}</div>
-                <div class="file-preview" style="margin-top:0.5rem;">
-                    <img id="team-logo-preview" src="" alt="Prévisualisation logo" style="max-width:200px;display:none;border:1px solid #ddd;padding:4px;">
-                </div>
-            </div>
-
-            {# Rendu des autres champs non explicitement listés (ex : hidden, roles, etc.) #}
-            {% for child in form %}
-                {% if child.vars.name not in ['_token','name','acronym','description','website','logo','maxMembers','isPrivate','save'] %}
-                    {% if not child.vars.rendered %}
-                        <div class="form-row">
-                            {{ form_label(child) }}
-                            {{ form_widget(child) }}
-                            <div class="form-error">{{ form_errors(child) }}</div>
-                        </div>
-                    {% endif %}
-                {% endif %}
-            {% endfor %}
-
-            {# Actions / bouton submit #}
-            <div class="form-actions">
-                {% if form.save is defined %}
-                    {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary'}}) }}
-                {% else %}
-                    <button type="submit" class="btn btn-primary">Créer l'équipe</button>
-                {% endif %}
+            <div class="actions full">
+                {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary btn-lg'}}) }}
             </div>
 
             {{ form_end(form) }}
         </div>
     </div>
 
-    {# JavaScript minimal pour prévisualiser le logo localement #}
-    <script>
-        (function(){
-            var input = document.getElementById('team_logo_input');
-            var preview = document.getElementById('team-logo-preview');
-            if (!input || !preview) return;
-            input.addEventListener('change', function(e){
-                var file = this.files && this.files[0];
-                if (!file) { preview.src = ''; preview.style.display = 'none'; return; }
-                var url = URL.createObjectURL(file);
-                preview.src = url;
-                preview.style.display = 'block';
-            });
-        })();
-    </script>
 {% endblock %}
