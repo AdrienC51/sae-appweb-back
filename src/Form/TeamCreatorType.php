@@ -2,15 +2,11 @@
 
 namespace App\Form;
 
-use App\Entity\Team;
+use App\Entity\TeamCreator;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
-use Symfony\Component\Form\Extension\Core\Type\UrlType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -24,35 +20,21 @@ class TeamCreatorType extends AbstractType
             ->add('name', TextType::class, [
                 'label' => '*Nom de l\'équipe',
                 'required' => true,
-                'attr' => ['placeholder' => 'Les Mousquetaires'],
+                'attr' => ['placeholder' => 'Les Explorateurs Éternels'],
                 'constraints' => [
-                    new Assert\NotBlank(['message' => 'Le nom de l\'équipe est obligatoire.']),
-                    new Assert\Length(['max' => 255]),
+                    new Assert\NotBlank([
+                        'message' => 'Le nom de l\'équipe est obligatoire.',
+                    ]),
+                    new Assert\Length([
+                        'min' => 3,
+                        'max' => 60,
+                        'minMessage' => 'Le nom doit contenir au moins {{ limit }} caractères.',
+                    ]),
                 ],
             ])
-            ->add('acronym', TextType::class, [
-                'label' => 'Acronyme',
-                'required' => false,
-                'attr' => ['placeholder' => 'LM'],
-                'constraints' => [
-                    new Assert\Length(['max' => 10]),
-                ],
-            ])
-            ->add('description', TextareaType::class, [
-                'label' => 'Description',
-                'required' => false,
-                'attr' => ['placeholder' => 'Parlez de votre équipe...'],
-                'constraints' => [
-                    new Assert\Length(['max' => 2000]),
-                ],
-            ])
-            ->add('website', UrlType::class, [
-                'label' => 'Site web',
-                'required' => false,
-                'attr' => ['placeholder' => 'https://example.com'],
-            ])
-            ->add('logo', FileType::class, [
-                'label' => 'Logo',
+
+            ->add('avatar', FileType::class, [
+                'label' => 'Avatar / Logo',
                 'mapped' => false,
                 'required' => false,
                 'attr' => [
@@ -67,27 +49,10 @@ class TeamCreatorType extends AbstractType
                     ]),
                 ],
             ])
-            ->add('maxMembers', IntegerType::class, [
-                'label' => 'Nombre max de membres',
-                'required' => true,
-                'attr' => ['min' => 1, 'max' => 100],
-                'constraints' => [
-                    new Assert\NotBlank(['message' => 'Le nombre maximum de membres est obligatoire.']),
-                    new Assert\Range([
-                        'min' => 1,
-                        'max' => 100,
-                        'minMessage' => 'Doit être au moins {{ limit }}.',
-                        'maxMessage' => 'Doit être au plus {{ limit }}.',
-                    ]),
-                ],
-            ])
-            ->add('isPrivate', CheckboxType::class, [
-                'label' => 'Équipe privée',
-                'required' => false,
-            ])
+
             ->add('save', SubmitType::class, [
                 'label' => 'Créer l\'équipe',
-                'attr' => ['class' => 'btn btn-primary'],
+                'attr' => ['class' => 'btn btn-primary btn-lg'],
             ])
         ;
     }
@@ -95,7 +60,7 @@ class TeamCreatorType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => Team::class,
+            'data_class' => TeamCreator::class,
         ]);
     }
 }
