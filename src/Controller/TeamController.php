@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Membership;
 use App\Entity\TeamCreator;
 use App\Form\TeamCreatorType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -20,7 +22,6 @@ class TeamController extends AbstractController
     public function new(Request $request, EntityManagerInterface $em, UserRepository $userRepository): Response
     {
         $team = new TeamCreator();
-
         $form = $this->createForm(TeamCreatorType::class, $team);
         $form->handleRequest($request);
 
@@ -42,6 +43,17 @@ class TeamController extends AbstractController
 
             $team->setCreatedAt(new \DateTimeImmutable());
 
+            $selectedUserIds = $request->request->get('members', []);
+            foreach ($selectedUserIds as $userId) {
+                $user = $userRepository->find($userId);
+                if ($user) {
+                    $membership = new Membership();
+                    $membership->setTeam($team);
+                    $membership->setUser($user);
+                    $em->persist($membership);
+                }
+            }
+
             $em->persist($team);
             $em->flush();
 
@@ -52,5 +64,16 @@ class TeamController extends AbstractController
             'form' => $form->createView(),
             'users' => $users,
         ]);
+    }
+
+    #[Route('/team/users/search', name: 'app_team_user_search')]
+    public function searchUsers(Request $request, UserRepository $userRepository): JsonResponse
+    {
+        $q = $request->query->get('q', '');
+        $users = $q ? $userRepository->searchByNickname($q) : $userRepository->findAllOrderedByNickname();
+
+        $data = array_map(fn ($u) => ['id' => $u->getId(), 'nickname' => $u->getNickname()], $users);
+
+        return $this->json($data);
     }
 }
