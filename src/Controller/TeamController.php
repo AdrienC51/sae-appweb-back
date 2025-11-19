@@ -24,6 +24,8 @@ class TeamController extends AbstractController
         $form = $this->createForm(TeamCreatorType::class, $team);
         $form->handleRequest($request);
 
+        $users = $userRepository->findAllOrderedByNickname();
+
         if ($form->isSubmitted() && $form->isValid()) {
             $cropped = $request->request->get('avatar_cropped');
             if ($cropped) {
@@ -40,22 +42,15 @@ class TeamController extends AbstractController
 
             $team->setCreatedAt(new \DateTimeImmutable());
 
-            $searchQuery = $form->get('searchUser')->get('query')->getData() ?? '';
-            $usersFound = [];
-            if ('' !== $searchQuery) {
-                $usersFound = $userRepository->searchUsers($searchQuery);
-            }
-
             $em->persist($team);
             $em->flush();
 
-            return $this->redirectToRoute('/');
+            return $this->redirectToRoute('app_home');
         }
 
         return $this->render('team/creator/new.html.twig', [
             'form' => $form->createView(),
-            'usersFound' => $form->isSubmitted() ? ($usersFound ?? []) : [],
+            'users' => $users,
         ]);
     }
 }
-
