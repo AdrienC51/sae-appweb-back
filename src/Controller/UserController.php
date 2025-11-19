@@ -7,6 +7,8 @@ namespace App\Controller;
 use App\Entity\Address;
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\UserRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -14,13 +16,24 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 class UserController extends AbstractController
 {
-    #[Route('/user')]
-    public function index(): Response
+    #[Route('/user/all', name: 'app_user_all', methods: ['GET'])]
+    public function index(UserRepository $userRepository): Response
     {
-        return $this->render('user/index.html.twig');
+        $users = $userRepository->findAll();
+
+        return $this->render('user/all.html.twig', [
+            'users' => $users,
+        ]);
+    }
+
+    #[Route('/user/{id}', name: 'app_user_show', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    public function show(User $user): Response
+    {
+        return $this->render('user/show.html.twig', ['user' => $user]);
     }
 
     #[Route('/user/new', name: 'app_user_new')]
@@ -61,10 +74,10 @@ class UserController extends AbstractController
 
             $addr = $user->getAddress();
             $allEmpty = $addr
-                && !trim((string) $addr->getCountry())
-                && !trim((string) $addr->getCity())
-                && !trim((string) $addr->getPostCode())
-                && !trim((string) $addr->getStreet());
+                && !trim((string)$addr->getCountry())
+                && !trim((string)$addr->getCity())
+                && !trim((string)$addr->getPostCode())
+                && !trim((string)$addr->getStreet());
 
             if ($allEmpty) {
                 $user->setAddress(null);
@@ -74,7 +87,7 @@ class UserController extends AbstractController
                 $user->setRoles(['ROLE_USER']);
             }
 
-            $user->setCreatedAt(new \DateTimeImmutable());
+            $user->setCreatedAt(new DateTimeImmutable());
             $em->persist($user);
             $em->flush();
 
