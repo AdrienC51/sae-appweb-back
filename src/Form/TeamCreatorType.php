@@ -36,10 +36,7 @@ class TeamCreatorType extends AbstractType
                 'label' => 'Avatar / Logo',
                 'mapped' => false,
                 'required' => false,
-                'attr' => [
-                    'class' => 'custom-file-input',
-                    'accept' => 'image/*',
-                ],
+                'attr' => ['class' => 'custom-file-input', 'accept' => 'image/*'],
                 'constraints' => [
                     new File([
                         'maxSize' => '4M',
