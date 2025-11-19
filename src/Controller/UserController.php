@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Address;
 use App\Entity\User;
+use App\Form\SearchUserType;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -20,14 +21,25 @@ use Symfony\Component\Routing\Requirement\Requirement;
 class UserController extends AbstractController
 {
     #[Route('/user/all', name: 'app_user_all', methods: ['GET'])]
-    public function index(UserRepository $userRepository): Response
+    public function index(Request $request, UserRepository $userRepository): Response
     {
-        $users = $userRepository->findAllOrderedByNickname();
+        $form = $this->createForm(SearchUserType::class);
+        $form->handleRequest($request);
+
+        $search = $form->get('query')->getData();
+
+        if ($search) {
+            $users = $userRepository->searchByNickname($search);
+        } else {
+            $users = $userRepository->findAllOrderedByNickname();
+        }
 
         return $this->render('user/all.html.twig', [
             'users' => $users,
+            'form' => $form->createView(),
         ]);
     }
+
 
     #[Route('/user/{id}', name: 'app_user_show', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
     public function show(User $user): Response
