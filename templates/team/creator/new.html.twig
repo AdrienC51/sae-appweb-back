@@ -5,12 +5,40 @@
 {% block stylesheets %}
     {{ parent() }}
     {{ encore_entry_link_tags('app') }}
+    <style>
+        #selected-members {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .member-tag {
+            background: #007bff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .member-tag button {
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #user-list li {
+            cursor: pointer;
+            padding: 3px 5px;
+        }
+        #user-list li:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
 {% endblock %}
 
 {% block body %}
-
-    {% include 'components/_header.html.twig' %}
-
     <div class="page-form">
         <div class="form-card">
 
@@ -19,51 +47,101 @@
             {{ form_start(form, {'attr': {'class': 'form-grid'}}) }}
             {{ form_errors(form) }}
 
+            <!-- Barre de recherche utilisateur -->
+            <div class="full mb-3">
+                <input type="text" id="user-search" placeholder="Rechercher un utilisateur...">
+            </div>
+
+            <!-- Liste des résultats de recherche -->
+            <div class="full">
+                <ul id="user-list">
+                    {% for user in users %}
+                        <li data-id="{{ user.id }}">{{ user.nickname }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Membres sélectionnés -->
+            <div class="full">
+                <h2>Membres sélectionnés</h2>
+                <div id="selected-members"></div>
+            </div>
+
+            <!-- Champ Nom de l'équipe -->
             <div class="full">
                 {{ form_label(form.name) }}
                 {{ form_widget(form.name) }}
-                <div class="form-error">
-                    {{ form_errors(form.name) }}
-                </div>
+                <div class="form-error">{{ form_errors(form.name) }}</div>
             </div>
 
+            <!-- Upload avatar -->
             <div class="full">
                 {% include 'components/_avatarUpload.html.twig' with { field: form.avatar } %}
-                <div class="form-error">
-                    {{ form_errors(form.avatar) }}
-                </div>
+                <div class="form-error">{{ form_errors(form.avatar) }}</div>
             </div>
 
             <input type="hidden" id="avatar-cropped" name="avatar_cropped">
 
-            <div id="avatar-modal" class="avatar-modal hidden">
-                <div class="avatar-dialog">
-                    <div class="avatar-crop-area" id="avatar-crop">
-                        <img id="avatar-crop-image" draggable="false" alt="avatar">
-                        <div class="avatar-circle"></div>
-                    </div>
-                    <div class="avatar-actions">
-                        <input type="range" id="avatar-zoom" min="0.5" max="3" step="0.01" value="1">
-                        <button type="button" class="btn btn-secondary" id="avatar-cancel">Annuler</button>
-                        <button type="button" class="btn btn-primary" id="avatar-apply">Utiliser</button>
-                    </div>
-                </div>
-            </div>
-
+            <!-- Bouton submit -->
             <div class="actions full">
                 {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary btn-lg'}}) }}
             </div>
-
-            <div class="full">
-                <h2>Ajouter des membres</h2>
-                {{ include('user/_list.html.twig', {
-                    users: users
-                }) }}
-            </div>
-
 
             {{ form_end(form) }}
         </div>
     </div>
 
+    <script>
+        const searchInput = document.getElementById('user-search');
+        const userList = document.getElementById('user-list');
+        const selectedMembersContainer = document.getElementById('selected-members');
+        let selectedMembers = [];
+
+        function renderSelectedMembers() {
+            selectedMembersContainer.innerHTML = '';
+            selectedMembers.forEach(user => {
+                const tag = document.createElement('div');
+                tag.className = 'member-tag';
+                tag.innerHTML = `${user.nickname} <button type="button" data-id="${user.id}">&times;</button>`;
+                selectedMembersContainer.appendChild(tag);
+
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'members[]';
+                hiddenInput.value = user.id;
+                selectedMembersContainer.appendChild(hiddenInput);
+
+                tag.querySelector('button').addEventListener('click', () => {
+                    selectedMembers = selectedMembers.filter(u => u.id !== user.id);
+                    renderSelectedMembers();
+                });
+            });
+        }
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value;
+            fetch('{{ path('app_team_user_search') }}?q=' + encodeURIComponent(query))
+                .then(res => res.json())
+                .then(data => {
+                    userList.innerHTML = '';
+                    if (data.length === 0) {
+                        userList.innerHTML = '<li>Aucun utilisateur trouvé</li>';
+                    } else {
+                        data.forEach(user => {
+                            if (!selectedMembers.find(u => u.id === user.id)) {
+                                const li = document.createElement('li');
+                                li.textContent = user.nickname;
+                                li.dataset.id = user.id;
+                                li.addEventListener('click', () => {
+                                    selectedMembers.push(user);
+                                    renderSelectedMembers();
+                                    li.remove();
+                                });
+                                userList.appendChild(li);
+                            }
+                        });
+                    }
+                });
+        });
+    </script>
 {% endblock %}
