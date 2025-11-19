@@ -1,7 +1,7 @@
 {% extends './base.html.twig' %}
 {% block body %}
-    {% include('./components/_list.html.twig', {
-        title : "Liste des utilisateurs"
+    {{  include('./components/_list.html.twig', {
+        title : "Liste des utilisateurs",
         users: users,
-    }) %}
+    }) }}
 {% endblock %}
