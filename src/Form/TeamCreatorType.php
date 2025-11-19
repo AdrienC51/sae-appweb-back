@@ -17,6 +17,9 @@ class TeamCreatorType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('searchUser', SearchUserType::class, [
+                'mapped' => false,
+            ])
             ->add('name', TextType::class, [
                 'label' => '*Nom de l\'équipe',
                 'required' => true,
