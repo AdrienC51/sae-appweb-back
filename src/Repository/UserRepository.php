@@ -25,11 +25,12 @@ class UserRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function searchUsers(string $query): array
+    public function searchByNickname(string $query): array
     {
         return $this->createQueryBuilder('u')
-            ->where('u.username LIKE :q')
-            ->setParameter('q', '%'.$query.'%')
+            ->where('u.nickname LIKE :q')
+            ->setParameter('q', $query.'%')
+            ->orderBy('u.nickname', 'ASC')
             ->getQuery()
             ->getResult();
     }
