@@ -16,7 +16,7 @@ class UserRepository extends ServiceEntityRepository
         parent::__construct($registry, User::class);
     }
 
-    public function findAllOrderedByDate(): array
+    public function findAllOrderedByNickname(): array
     {
         return $this->createQueryBuilder('u')
             ->addSelect('u')
@@ -25,6 +25,14 @@ class UserRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function searchUsers(string $query): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.username LIKE :q')
+            ->setParameter('q', '%'.$query.'%')
+            ->getQuery()
+            ->getResult();
+    }
 
     //    /**
     //     * @return User[] Returns an array of User objects
