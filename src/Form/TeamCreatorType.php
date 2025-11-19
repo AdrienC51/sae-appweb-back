@@ -17,9 +17,6 @@ class TeamCreatorType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('searchUser', SearchUserType::class, [
-                'mapped' => false,
-            ])
             ->add('name', TextType::class, [
                 'label' => '*Nom de l\'équipe',
                 'required' => true,
@@ -35,7 +32,6 @@ class TeamCreatorType extends AbstractType
                     ]),
                 ],
             ])
-
             ->add('avatar', FileType::class, [
                 'label' => 'Avatar / Logo',
                 'mapped' => false,
@@ -52,12 +48,10 @@ class TeamCreatorType extends AbstractType
                     ]),
                 ],
             ])
-
             ->add('save', SubmitType::class, [
                 'label' => 'Créer l\'équipe',
                 'attr' => ['class' => 'btn btn-primary btn-lg'],
-            ])
-        ;
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
