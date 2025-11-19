@@ -6,34 +6,26 @@ namespace App\Controller;
 
 use App\Entity\TeamCreator;
 use App\Form\TeamCreatorType;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
 class TeamController extends AbstractController
 {
     #[Route('/team/creator/new', name: 'app_team_creator_new')]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    public function new(Request $request, EntityManagerInterface $em, UserRepository $userRepository): Response
     {
         $team = new TeamCreator();
 
         $form = $this->createForm(TeamCreatorType::class, $team);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted()) {
-            if (!$form->isValid()) {
-                dump($form->getErrors(true, false));
-                exit;
-            }
-        }
-
         if ($form->isSubmitted() && $form->isValid()) {
-
             $cropped = $request->request->get('avatar_cropped');
-
             if ($cropped) {
                 $team->setAvatar($cropped);
             } else {
@@ -48,14 +40,22 @@ class TeamController extends AbstractController
 
             $team->setCreatedAt(new \DateTimeImmutable());
 
+            $searchQuery = $form->get('searchUser')->get('query')->getData() ?? '';
+            $usersFound = [];
+            if ('' !== $searchQuery) {
+                $usersFound = $userRepository->searchUsers($searchQuery);
+            }
+
             $em->persist($team);
             $em->flush();
 
-            return $this->redirect('/');
+            return $this->redirectToRoute('/');
         }
 
         return $this->render('team/creator/new.html.twig', [
             'form' => $form->createView(),
+            'usersFound' => $form->isSubmitted() ? ($usersFound ?? []) : [],
         ]);
     }
 }
+
