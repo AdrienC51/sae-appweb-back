@@ -3,39 +3,7 @@
 {% block title %}Créer une équipe{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    {{ encore_entry_link_tags('app') }}
-    <style>
-        #selected-members {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-top: 5px;
-        }
-        .member-tag {
-            background: #007bff;
-            color: white;
-            padding: 3px 8px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .member-tag button {
-            background: transparent;
-            border: none;
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        #user-list li {
-            cursor: pointer;
-            padding: 3px 5px;
-        }
-        #user-list li:hover {
-            background-color: #f0f0f0;
-        }
-    </style>
+    <link href="{{ asset('styles/Team/teamCreator.css') }}" type="text/css" rel="stylesheet" />
 {% endblock %}
 
 {% block body %}
