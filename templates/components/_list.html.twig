@@ -1,0 +1,16 @@
+{# Template réutilisable pour afficher une liste d'annonces #}
+
+<h1>{{ title }}</h1>
+
+<ul class="list-group">
+    {% for user in users %}
+        <li class="d-flex list-group-item">
+            <a href="{{ path('app_user_show', {id: user.id}) }}"
+               class="text-reset text-decoration-none">
+                {{ user.nickname }}
+            </a>
+        </li>
+    {% else %}
+        <li class="list-group-item text-muted">Aucun user disponible.</li>
+    {% endfor %}
+</ul>
