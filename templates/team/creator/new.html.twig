@@ -16,17 +16,9 @@
             {{ form_errors(form) }}
 
             <!-- Barre de recherche utilisateur -->
-            <div class="full mb-3">
+            <div class="full mb-3" id="user-search-container">
                 <input type="text" id="user-search" placeholder="Rechercher un utilisateur...">
-            </div>
-
-            <!-- Liste des résultats de recherche -->
-            <div class="full">
-                <ul id="user-list">
-                    {% for user in users %}
-                        <li data-id="{{ user.id }}">{{ user.nickname }}</li>
-                    {% endfor %}
-                </ul>
+                <ul id="user-list"></ul>
             </div>
 
             <!-- Membres sélectionnés -->
@@ -87,13 +79,21 @@
         }
 
         searchInput.addEventListener('input', function() {
-            const query = this.value;
+            const query = this.value.trim();
+            if (query.length === 0) {
+                userList.style.display = 'none';
+                userList.innerHTML = '';
+                return;
+            }
+
             fetch('{{ path('app_team_user_search') }}?q=' + encodeURIComponent(query))
                 .then(res => res.json())
                 .then(data => {
                     userList.innerHTML = '';
                     if (data.length === 0) {
-                        userList.innerHTML = '<li>Aucun utilisateur trouvé</li>';
+                        const li = document.createElement('li');
+                        li.textContent = 'Aucun utilisateur trouvé';
+                        userList.appendChild(li);
                     } else {
                         data.forEach(user => {
                             if (!selectedMembers.find(u => u.id === user.id)) {
@@ -103,13 +103,21 @@
                                 li.addEventListener('click', () => {
                                     selectedMembers.push(user);
                                     renderSelectedMembers();
-                                    li.remove();
+                                    searchInput.value = '';
+                                    userList.style.display = 'none';
                                 });
                                 userList.appendChild(li);
                             }
                         });
                     }
+                    userList.style.display = 'block';
                 });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!document.getElementById('user-search-container').contains(e.target)) {
+                userList.style.display = 'none';
+            }
         });
     </script>
 {% endblock %}
