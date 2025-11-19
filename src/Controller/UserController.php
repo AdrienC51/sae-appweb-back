@@ -8,7 +8,6 @@ use App\Entity\Address;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -23,7 +22,7 @@ class UserController extends AbstractController
     #[Route('/user/all', name: 'app_user_all', methods: ['GET'])]
     public function index(UserRepository $userRepository): Response
     {
-        $users = $userRepository->findAll();
+        $users = $userRepository->findAllOrderedByNickname();
 
         return $this->render('user/all.html.twig', [
             'users' => $users,
@@ -74,10 +73,10 @@ class UserController extends AbstractController
 
             $addr = $user->getAddress();
             $allEmpty = $addr
-                && !trim((string)$addr->getCountry())
-                && !trim((string)$addr->getCity())
-                && !trim((string)$addr->getPostCode())
-                && !trim((string)$addr->getStreet());
+                && !trim((string) $addr->getCountry())
+                && !trim((string) $addr->getCity())
+                && !trim((string) $addr->getPostCode())
+                && !trim((string) $addr->getStreet());
 
             if ($allEmpty) {
                 $user->setAddress(null);
@@ -87,7 +86,7 @@ class UserController extends AbstractController
                 $user->setRoles(['ROLE_USER']);
             }
 
-            $user->setCreatedAt(new DateTimeImmutable());
+            $user->setCreatedAt(new \DateTimeImmutable());
             $em->persist($user);
             $em->flush();
 
