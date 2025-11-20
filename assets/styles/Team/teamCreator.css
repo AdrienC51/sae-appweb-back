@@ -40,11 +40,21 @@
 .member-tag {
     background: #007bff;
     color: white;
-    padding: 3px 8px;
+    padding: 8px 8px;
     border-radius: 12px;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 15px;
+    width: 100%;
+    justify-content: space-evenly;
+}
+
+.member-tag span {
+    font-weight: bold;
+}
+
+.member-tag select {
+    width: 10px;
 }
 
 .member-tag button {
