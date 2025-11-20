@@ -44,18 +44,34 @@ class TeamController extends AbstractController
             $team->setCreatedAt(new \DateTimeImmutable());
 
             $selectedUserIds = $request->request->all('members');
-            foreach ($selectedUserIds as $userId) {
-                $user = $userRepository->find($userId);
-                if ($user) {
-                    $membership = new Membership();
-                    $membership->setTeam($team);
-                    $membership->setMember($user);
-                    $membership->setJoinedAt(new \DateTimeImmutable());
-                    $em->persist($membership);
-                }
+            $selectedRoles = $request->request->all('roles');
+
+            if (!is_array($selectedUserIds)) {
+                $selectedUserIds = [];
+            }
+            if (!is_array($selectedRoles)) {
+                $selectedRoles = [];
             }
 
             $em->persist($team);
+
+            foreach ($selectedUserIds as $userId) {
+                $user = $userRepository->find((int) $userId);
+                if (!$user) {
+                    continue;
+                }
+
+                $roleValue = $selectedRoles[(string)$userId] ?? 'MEMBER';
+                // create membership
+                $membership = new Membership();
+                $membership->setTeam($team);
+                $membership->setMember($user);
+                $membership->setRole([$roleValue]);
+                $membership->setJoinedAt(new \DateTimeImmutable());
+
+                $em->persist($membership);
+            }
+
             $em->flush();
 
             return $this->redirectToRoute('app_user_all');
