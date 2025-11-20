@@ -43,13 +43,14 @@ class TeamController extends AbstractController
 
             $team->setCreatedAt(new \DateTimeImmutable());
 
-            $selectedUserIds = $request->request->get('members', []);
+            $selectedUserIds = $request->request->all('members');
             foreach ($selectedUserIds as $userId) {
                 $user = $userRepository->find($userId);
                 if ($user) {
                     $membership = new Membership();
                     $membership->setTeam($team);
-                    $membership->setUser($user);
+                    $membership->setMember($user);
+                    $membership->setJoinedAt(new \DateTimeImmutable());
                     $em->persist($membership);
                 }
             }
@@ -57,7 +58,7 @@ class TeamController extends AbstractController
             $em->persist($team);
             $em->flush();
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_user_all');
         }
 
         return $this->render('team/creator/new.html.twig', [
