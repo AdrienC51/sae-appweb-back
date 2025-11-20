@@ -66,7 +66,6 @@
     </div>
 
     <script>
-
         const searchInput = document.getElementById('user-search');
         const userList = document.getElementById('user-list');
         const selectedMembersContainer = document.getElementById('selected-members');
@@ -74,19 +73,47 @@
 
         function renderSelectedMembers() {
             selectedMembersContainer.innerHTML = '';
+
             selectedMembers.forEach(user => {
-                const tag = document.createElement('div');
-                tag.className = 'member-tag';
-                tag.innerHTML = `${user.nickname} <button type="button" data-id="${user.id}">&times;</button>`;
-                selectedMembersContainer.appendChild(tag);
 
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = 'members[]';
-                hiddenInput.value = user.id;
-                selectedMembersContainer.appendChild(hiddenInput);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'member-tag';
 
-                tag.querySelector('button').addEventListener('click', () => {
+                wrapper.innerHTML = `
+                <span>${user.nickname}</span>
+
+                <select name="roles_${user.id}" data-id="${user.id}">
+                    <option value="MEMBER" ${user.role === "MEMBER" ? "selected" : ""}>Membre</option>
+                    <option value="TESTER" ${user.role === "TESTER" ? "selected" : ""}>Testeur</option>
+                    <option value="DEVELOPER" ${user.role === "DEVELOPER" ? "selected" : ""}>Développeur</option>
+                    <option value="OWNER" ${user.role === "OWNER" ? "selected" : ""}>Chef d'équipe</option>
+                </select>
+
+                <button type="button" class="remove-btn" data-id="${user.id}">&times;</button>
+            `;
+
+                // Input caché qui SERVENT à récupérer au backend
+                const hiddenId = document.createElement('input');
+                hiddenId.type = 'hidden';
+                hiddenId.name = 'members[]';
+                hiddenId.value = user.id;
+
+                const hiddenRole = document.createElement('input');
+                hiddenRole.type = 'hidden';
+                hiddenRole.name = 'roles[]';
+                hiddenRole.value = user.role;
+
+                wrapper.appendChild(hiddenId);
+                wrapper.appendChild(hiddenRole);
+                selectedMembersContainer.appendChild(wrapper);
+
+                wrapper.querySelector('select').addEventListener('change', (e) => {
+                    const newRole = e.target.value;
+                    user.role = newRole;
+                    hiddenRole.value = newRole;
+                });
+
+                wrapper.querySelector('.remove-btn').addEventListener('click', () => {
                     selectedMembers = selectedMembers.filter(u => u.id !== user.id);
                     renderSelectedMembers();
                 });
@@ -106,11 +133,19 @@
                                 const li = document.createElement('li');
                                 li.textContent = user.nickname;
                                 li.dataset.id = user.id;
+
                                 li.addEventListener('click', () => {
-                                    selectedMembers.push(user);
+
+                                    selectedMembers.push({
+                                        id: user.id,
+                                        nickname: user.nickname,
+                                        role: 'MEMBER' // rôle par défaut
+                                    });
+
                                     renderSelectedMembers();
                                     userList.classList.add('hidden');
                                 });
+
                                 userList.appendChild(li);
                             }
                         });
