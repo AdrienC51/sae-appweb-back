@@ -75,45 +75,57 @@
             selectedMembersContainer.innerHTML = '';
 
             selectedMembers.forEach(user => {
-
                 const wrapper = document.createElement('div');
                 wrapper.className = 'member-tag';
 
-                wrapper.innerHTML = `
-                <span>${user.nickname}</span>
+                const label = document.createElement('span');
+                label.textContent = user.nickname;
+                wrapper.appendChild(label);
 
-                <select name="roles_${user.id}" data-id="${user.id}">
-                    <option value="MEMBER" ${user.role === "MEMBER" ? "selected" : ""}>Membre</option>
-                    <option value="TESTER" ${user.role === "TESTER" ? "selected" : ""}>Testeur</option>
-                    <option value="DEVELOPER" ${user.role === "DEVELOPER" ? "selected" : ""}>Développeur</option>
-                    <option value="OWNER" ${user.role === "OWNER" ? "selected" : ""}>Chef d'équipe</option>
-                </select>
+                const select = document.createElement('select');
+                select.name = `roles[${user.id}]`;
+                select.dataset.id = user.id;
 
-                <button type="button" class="remove-btn" data-id="${user.id}">&times;</button>
-            `;
+                const opts = [
+                    { value: 'MEMBER', label: 'Membre' },
+                    { value: 'TESTER', label: 'Testeur' },
+                    { value: 'DEVELOPER', label: 'Développeur' },
+                    { value: 'OWNER', label: 'Chef d\'équipe' }
+                ];
 
-                // Input caché qui SERVENT à récupérer au backend
+                opts.forEach(o => {
+                    const option = document.createElement('option');
+                    option.value = o.value;
+                    option.textContent = o.label;
+                    if (user.role === o.value) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+
+                wrapper.appendChild(select);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-btn';
+                removeBtn.dataset.id = user.id;
+                removeBtn.textContent = '×';
+                wrapper.appendChild(removeBtn);
+
                 const hiddenId = document.createElement('input');
                 hiddenId.type = 'hidden';
                 hiddenId.name = 'members[]';
                 hiddenId.value = user.id;
 
-                const hiddenRole = document.createElement('input');
-                hiddenRole.type = 'hidden';
-                hiddenRole.name = 'roles[]';
-                hiddenRole.value = user.role;
-
                 wrapper.appendChild(hiddenId);
-                wrapper.appendChild(hiddenRole);
+
                 selectedMembersContainer.appendChild(wrapper);
 
-                wrapper.querySelector('select').addEventListener('change', (e) => {
-                    const newRole = e.target.value;
-                    user.role = newRole;
-                    hiddenRole.value = newRole;
+                select.addEventListener('change', (e) => {
+                    user.role = e.target.value;
                 });
 
-                wrapper.querySelector('.remove-btn').addEventListener('click', () => {
+                removeBtn.addEventListener('click', () => {
                     selectedMembers = selectedMembers.filter(u => u.id !== user.id);
                     renderSelectedMembers();
                 });
@@ -126,7 +138,9 @@
                 .then(data => {
                     userList.innerHTML = '';
                     if (data.length === 0) {
-                        userList.innerHTML = '<li>Aucun utilisateur trouvé</li>';
+                        const li = document.createElement('li');
+                        li.textContent = 'Aucun utilisateur trouvé';
+                        userList.appendChild(li);
                     } else {
                         data.forEach(user => {
                             if (!selectedMembers.find(u => u.id === user.id)) {
@@ -135,15 +149,15 @@
                                 li.dataset.id = user.id;
 
                                 li.addEventListener('click', () => {
-
                                     selectedMembers.push({
                                         id: user.id,
                                         nickname: user.nickname,
-                                        role: 'MEMBER' // rôle par défaut
+                                        role: 'MEMBER'
                                     });
 
                                     renderSelectedMembers();
                                     userList.classList.add('hidden');
+                                    searchInput.value = '';
                                 });
 
                                 userList.appendChild(li);
