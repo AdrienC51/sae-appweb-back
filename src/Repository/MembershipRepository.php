@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\Membership;
+use App\Entity\Team;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +16,17 @@ class MembershipRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Membership::class);
+    }
+
+    public function findOneByUserAndTeam(User $user, Team $team): ?Membership
+    {
+        return $this->createQueryBuilder('m')
+            ->andWhere('m:Member = :user')
+            ->andWhere('m:Team = :team')
+            ->setParameter('user', $user)
+            ->setParameter('team', $team)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     //    /**
