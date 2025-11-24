@@ -16,6 +16,7 @@ use ApiPlatform\Metadata\Put;
 use App\Repository\TeamRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\DiscriminatorColumn;
 use Doctrine\ORM\Mapping\DiscriminatorMap;
@@ -53,7 +54,7 @@ class Team
     #[Groups(['team:read', 'team:write'])]
     private ?string $name = null;
 
-    #[ORM\Column(length: 5000)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['team:read', 'team:write'])]
     private ?string $avatar = null;
 

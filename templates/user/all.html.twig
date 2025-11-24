@@ -1,0 +1,16 @@
+{% extends './base.html.twig' %}
+
+{% block body %}
+
+    {{ form_start(form) }}
+    <div class="mb-3">
+        {{ form_widget(form.query) }}
+    </div>
+    {{ form_end(form) }}
+
+    {{ include('user/_list.html.twig', {
+        title : "Liste des utilisateurs",
+        users: users
+    }) }}
+
+{% endblock %}

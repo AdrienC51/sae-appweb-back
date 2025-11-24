@@ -16,6 +16,25 @@ class UserRepository extends ServiceEntityRepository
         parent::__construct($registry, User::class);
     }
 
+    public function findAllOrderedByNickname(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->addSelect('u')
+            ->orderBy('u.nickname', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function searchByNickname(string $query): array
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.nickname LIKE :q')
+            ->setParameter('q', $query.'%')
+            ->orderBy('u.nickname', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

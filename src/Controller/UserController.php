@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Entity\Address;
 use App\Entity\User;
+use App\Form\SearchUserType;
 use App\Form\UserType;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -14,13 +16,35 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 class UserController extends AbstractController
 {
-    #[Route('/user')]
-    public function index(): Response
+    #[Route('/user/all', name: 'app_user_all', methods: ['GET'])]
+    public function index(Request $request, UserRepository $userRepository): Response
     {
-        return $this->render('user/index.html.twig');
+        $form = $this->createForm(SearchUserType::class);
+        $form->handleRequest($request);
+
+        $search = $form->get('query')->getData();
+
+        if ($search) {
+            $users = $userRepository->searchByNickname($search);
+        } else {
+            $users = $userRepository->findAllOrderedByNickname();
+        }
+
+        return $this->render('user/all.html.twig', [
+            'users' => $users,
+            'form' => $form->createView(),
+        ]);
+    }
+
+
+    #[Route('/user/{id}', name: 'app_user_show', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
+    public function show(User $user): Response
+    {
+        return $this->render('user/show.html.twig', ['user' => $user]);
     }
 
     #[Route('/user/new', name: 'app_user_new')]

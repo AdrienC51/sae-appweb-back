@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une équipe{% endblock %}
+
+{% block stylesheets %}
+    <link href="{{ asset('styles/Team/teamCreator.css') }}" type="text/css" rel="stylesheet" />
+{% endblock %}
+
+{% block body %}
+    <div class="page-form">
+        <div class="form-card">
+
+            <h1 class="form-title">Créer une équipe de conception</h1>
+
+            {{ form_start(form, {'attr': {'class': 'form-grid'}}) }}
+            {{ form_errors(form) }}
+
+            <!-- Barre de recherche utilisateur -->
+            <div class="full mb-3" id="user-search-container">
+                <input type="text" id="user-search" placeholder="Rechercher un utilisateur..." autocomplete="off">
+                <ul id="user-list" class="hidden"></ul>
+            </div>
+
+            <!-- Membres sélectionnés -->
+            <div class="full">
+                <h2>Membres sélectionnés</h2>
+                <div id="selected-members"></div>
+            </div>
+
+            <!-- Champ Nom de l'équipe -->
+            <div class="full">
+                {{ form_label(form.name) }}
+                {{ form_widget(form.name) }}
+                <div class="form-error">{{ form_errors(form.name) }}</div>
+            </div>
+
+            <!-- Upload avatar -->
+            <div class="full">
+                {% include 'components/_avatarUpload.html.twig' with { field: form.avatar } %}
+                <div class="form-error">{{ form_errors(form.avatar) }}</div>
+            </div>
+
+            <input type="hidden" id="avatar-cropped" name="avatar_cropped">
+
+            <div id="avatar-modal" class="avatar-modal hidden">
+                <div class="avatar-dialog">
+                    <div class="avatar-crop-area" id="avatar-crop">
+                        <img id="avatar-crop-image" draggable="false" alt="avatar">
+                        <div class="avatar-circle"></div>
+                    </div>
+                    <div class="avatar-actions">
+                        <input type="range" id="avatar-zoom" min="0.5" max="3" step="0.01" value="1">
+                        <button type="button" class="btn btn-secondary" id="avatar-cancel">Annuler</button>
+                        <button type="button" class="btn btn-primary" id="avatar-apply">Utiliser</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton submit -->
+            <div class="actions full">
+                {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary btn-lg'}}) }}
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('user-search');
+        const userList = document.getElementById('user-list');
+        const selectedMembersContainer = document.getElementById('selected-members');
+        let selectedMembers = [];
+
+        function renderSelectedMembers() {
+            selectedMembersContainer.innerHTML = '';
+
+            selectedMembers.forEach(user => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'member-tag';
+
+                const label = document.createElement('span');
+                label.textContent = user.nickname;
+                wrapper.appendChild(label);
+
+                const select = document.createElement('select');
+                select.name = `roles[${user.id}]`;
+                select.dataset.id = user.id;
+
+                const opts = [
+                    { value: 'TESTER', label: 'Testeur' },
+                    { value: 'DEVELOPER', label: 'Développeur' },
+                    { value: 'MODERATOR', label: 'Modérateur' }
+                ];
+
+                opts.forEach(o => {
+                    const option = document.createElement('option');
+                    option.value = o.value;
+                    option.textContent = o.label;
+                    if (user.role === o.value) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+
+                wrapper.appendChild(select);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'remove-btn';
+                removeBtn.dataset.id = user.id;
+                removeBtn.textContent = '×';
+                wrapper.appendChild(removeBtn);
+
+                const hiddenId = document.createElement('input');
+                hiddenId.type = 'hidden';
+                hiddenId.name = 'members[]';
+                hiddenId.value = user.id;
+
+                wrapper.appendChild(hiddenId);
+
+                selectedMembersContainer.appendChild(wrapper);
+
+                select.addEventListener('change', (e) => {
+                    user.role = e.target.value;
+                });
+
+                removeBtn.addEventListener('click', () => {
+                    selectedMembers = selectedMembers.filter(u => u.id !== user.id);
+                    renderSelectedMembers();
+                });
+            });
+        }
+
+        function fetchUsers(query = '') {
+            fetch('{{ path('app_team_user_search') }}?q=' + encodeURIComponent(query))
+                .then(res => res.json())
+                .then(data => {
+                    userList.innerHTML = '';
+                    if (data.length === 0) {
+                        const li = document.createElement('li');
+                        li.textContent = 'Aucun utilisateur trouvé';
+                        userList.appendChild(li);
+                    } else {
+                        data.forEach(user => {
+                            if (!selectedMembers.find(u => u.id === user.id)) {
+                                const li = document.createElement('li');
+                                li.textContent = user.nickname;
+                                li.dataset.id = user.id;
+
+                                li.addEventListener('click', () => {
+                                    selectedMembers.push({
+                                        id: user.id,
+                                        nickname: user.nickname,
+                                        role: 'MEMBER'
+                                    });
+
+                                    renderSelectedMembers();
+                                    userList.classList.add('hidden');
+                                    searchInput.value = '';
+                                });
+
+                                userList.appendChild(li);
+                            }
+                        });
+                    }
+                    userList.classList.remove('hidden');
+                });
+        }
+
+        searchInput.addEventListener('focus', () => fetchUsers());
+        searchInput.addEventListener('input', () => fetchUsers(searchInput.value));
+
+        document.addEventListener('click', (e) => {
+            if (!document.getElementById('user-search-container').contains(e.target)) {
+                userList.classList.add('hidden');
+            }
+        });
+    </script>
+{% endblock %}
