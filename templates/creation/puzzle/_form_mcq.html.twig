@@ -1,83 +1,189 @@
 <h1 class="mb-4">Création d'une énigme - QCM</h1>
 <div class="puzzle_main">
-    <form class="puzzle_main_form d-flex flex-column align-items-center justify-content-center" method="POST" action="/temp">
-        {{ include('components/_imageUpload.html.twig') }}
-        <div class="input-group mb-4">
-            <input id="puzzle_question" type="text" class="form-control" placeholder="Appuie pour ajouter la question" aria-label="Question" required>
+    {{ form_start(form, {
+        attr: {
+            class: 'puzzle_main_form d-flex flex-column align-items-center justify-content-center'
+        }
+    }) }}
+    {{ include('components/_imageUpload.html.twig') }}
+
+    <div class="input-group mb-4 w-100">
+        {{ form_widget(form.question, {
+            attr: {
+                id: 'puzzle_question',
+                class: 'form-control',
+                placeholder: 'Appuie pour ajouter la question',
+                required: true
+            }
+        }) }}
+    </div>
+
+    <p class="puzzle_main_text">
+        Tu peux ajouter jusqu'à 8 réponses, dont 6 optionnelles. Coche la ou les cases correspondant aux bonnes réponses.
+    </p>
+
+    <div class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2">
+        <div class="input-group">
+            {{ form_widget(form.answer1, {
+                attr: {
+                    id: 'puzzle_answer1',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse",
+                    required: true
+                }
+            }) }}
         </div>
-        <p class="puzzle_main_text">
-            Tu peux ajouter jusqu'à 8 réponses, dont 6 optionnelles. Coche la ou les cases correspondant aux bonnes réponses.
-        </p>
-        <div class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2">
-            <div class="input-group">
-                <input id="puzzle_answer1" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse" aria-label="Answer" required>
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer1_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer1IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer1_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2">
+        <div class="input-group">
+            {{ form_widget(form.answer2, {
+                attr: {
+                    id: 'puzzle_answer2',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse",
+                    required: true
+                }
+            }) }}
         </div>
-        <div class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2">
-            <div class="input-group">
-                <input id="puzzle_answer2" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse" aria-label="Answer" required>
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer2_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer2IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer2_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer3" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer3, {
+                attr: {
+                    id: 'puzzle_answer3',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer3" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer3" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label>
-                <input id="puzzle_answer3_isCorrect" type="checkbox">
-            </label>
+        <label>
+            {{ form_widget(form.answer3IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer3_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer4" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer4, {
+                attr: {
+                    id: 'puzzle_answer4',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer4" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer4" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer4_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer4IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer4_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer5" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer5, {
+                attr: {
+                    id: 'puzzle_answer5',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer5" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer5" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer5_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer5IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer5_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer6" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer6, {
+                attr: {
+                    id: 'puzzle_answer6',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer6" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer6" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer6_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer6IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer6_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer7" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer7, {
+                attr: {
+                    id: 'puzzle_answer7',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer7" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer7" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer7_isCorrect" type="checkbox">
-            </label>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer7IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer7_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div id="answer8" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
+        <div class="input-group">
+            {{ form_widget(form.answer8, {
+                attr: {
+                    id: 'puzzle_answer8',
+                    class: 'puzzle_answer form-control',
+                    placeholder: "Appuie pour écrire une réponse (optionnel)"
+                }
+            }) }}
         </div>
-        <div id="answer8" class="puzzle_answer_mcq d-flex flex-row align-items-center justify-content-center mb-2 d-none">
-            <div class="input-group">
-                <input id="puzzle_answer8" type="text" class="puzzle_answer form-control" placeholder="Appuie pour écrire une réponse (optionnel)" aria-label="Answer">
-            </div>
-            <label class="d-flex flex-row align-items-center justify-content-center mb-2">
-                <input id="puzzle_answer8_isCorrect" type="checkbox">
-            </label>
-        </div>
-        <div>
-            <button type="button" id="addAnswerBtn" class="btn btn-success mb-4">+</button>
-            <button type="button" id="delAnswerBtn" class="btn btn-danger mb-4 d-none">-</button>
-        </div>
-        <input type="submit" class="btn btn-primary mb-3" value="Enregistrer l'énigme">
-    </form>
+        <label class="d-flex flex-row align-items-center justify-content-center mb-2">
+            {{ form_widget(form.answer8IsCorrect, {
+                attr: {
+                    id: 'puzzle_answer8_isCorrect'
+                }
+            }) }}
+        </label>
+    </div>
+
+    <div>
+        <button type="button" id="addAnswerBtn" class="btn btn-success mb-4">+</button>
+        <button type="button" id="delAnswerBtn" class="btn btn-danger mb-4 d-none">-</button>
+    </div>
+
+    <input type="submit" class="btn btn-primary mb-3" value="Enregistrer l'énigme">
+
+    {{ form_end(form) }}
 </div>
 
 <script>
