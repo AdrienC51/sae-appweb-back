@@ -7,7 +7,5 @@
 {% endblock %}
 
 {% block body %}
-<div class="creation_puzzle d-flex flex-column align-items-center vh-100 mt-5">
-    {{ include('creation/puzzle/_form_txt.html.twig') }}
-</div>
+    {{ include('creation/puzzle/_form_txt.html.twig', { form: form }) }}
 {% endblock %}
