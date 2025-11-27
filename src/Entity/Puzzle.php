@@ -102,7 +102,7 @@ class Puzzle
 
     public function __construct()
     {
-        $this->hasStarteds = new ArrayCollection();
+        $this->starts = new ArrayCollection();
         $this->userAnswers = new ArrayCollection();
     }
 

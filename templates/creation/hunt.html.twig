@@ -42,8 +42,35 @@
                     </select>
                 </div>
             </div>
+            <!-- Add Puzzle Button -->
+            <button type="button" id="addAnswerBtn" class="btn btn-success mb-4">
+                Ajoutez une énigme +
+            </button>
+            <div id="puzzleTypePanel" class="puzzle-type-panel">
+                <div class="puzzle-type-panel-backdrop"></div>
+                <div class="puzzle-type-panel-content">
+                    <h3 class="puzzle-type-title">Choisir un type d'énigme</h3>
+                    <div class="puzzle-type-list">
+                        {# Quand hunt auras un id sur cette page, on pourras faire : #}
+                        {# <a href="{{ path('hunt_puzzle_new_txt', { id: hunt.id }) }}" class="btn btn-outline-dark w-100">Texte</a> #}
 
-            <a href="/create/puzzle"><button type="button" id="addAnswerBtn" class="btn btn-success mb-4">Ajoutez une énigme +</button></a>
+                        <a href="{{ path('hunt_puzzle_new_txt', { id: 1 }) }}" class="btn btn-outline-dark w-100 mb-2">
+                            Texte
+                        </a>
+                        <a href="{{ path('hunt_puzzle_new_mcq', {id: 1}) }}" class="btn btn-outline-dark w-100 mb-2">
+                            QCM
+                        </a>
+                        <a href="{{ path('app_creation_qrc_puzzle') }}" class="btn btn-outline-dark w-100 mb-2">
+                            QR Code
+                        </a>
+                        <a href="{{ path('app_creation_gps_puzzle') }}" class="btn btn-outline-dark w-100">
+                            GPS
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
             <!-- Questions -->
             <div class="questions-container">
 
@@ -55,4 +82,22 @@
 
         </div>
     </div>
+
+    <script>
+        const btn = document.getElementById('addAnswerBtn');
+        const panel = document.getElementById('puzzleTypePanel');
+        const backdrop = document.querySelector('.puzzle-type-panel-backdrop');
+
+        if (btn && panel && backdrop) {
+            btn.addEventListener('click', function () {
+                panel.classList.add('is-open');
+            });
+
+            backdrop.addEventListener('click', function () {
+                panel.classList.remove('is-open');
+            });
+        }
+    </script>
+
+
 {% endblock %}

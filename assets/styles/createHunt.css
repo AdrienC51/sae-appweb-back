@@ -119,6 +119,46 @@ input[type="text"]:focus, textarea:focus, select:focus {
 .creation_puzzle{
     background-color: #FDF5E6;
 }
+
+.puzzle-type-panel {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+
+.puzzle-type-panel.is-open {
+    display: flex;
+}
+
+.puzzle-type-panel-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.puzzle-type-panel-content {
+    position: relative;
+    background: #f5debb;
+    border-radius: 16px;
+    padding: 24px;
+    min-width: 260px;
+    max-width: 320px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border: 2px solid #000;
+}
+
+.puzzle-type-title {
+    margin: 0 0 16px;
+    text-align: center;
+}
+
+.puzzle-type-list .btn {
+    text-align: left;
+}
+
 @media (max-width: 600px) {
     .question-card {
         flex-direction: column;
