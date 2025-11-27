@@ -1,17 +1,46 @@
-<h1 class="mb-4">Création d'une énigme - Quiz</h1>
-<div class="puzzle_main">
-    <form class="puzzle_main_form d-flex flex-column align-items-center justify-content-center" method="POST" action="/temp">
-        {{ include('components/_imageUpload.html.twig') }}
-        <div class="input-group mb-4">
-            <input id="puzzle_question" type="text" class="form-control" placeholder="Appuie pour ajouter la question" aria-label="Question" required>
+<div class="creation_puzzle d-flex flex-column align-items-center vh-100 mt-5">
+    <h1 class="mb-4">Créer une énigme texte</h1>
+
+    <div class="puzzle_main">
+        {{ form_start(form, {
+            attr: {
+                class: 'puzzle_main_form d-flex flex-column align-items-center justify-content-center'
+            }
+        }) }}
+
+        <div class="input-group mb-4 w-100">
+            <label class="w-100 mb-1">Titre</label>
+            {{ form_widget(form.title, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: 'Titre court de l\'énigme'
+                }
+            }) }}
         </div>
-        <div class="input-group mb-4">
-            <textarea id="puzzle_answer" class="puzzle_answer puzzle_answer_txt form-control" aria-label="With textarea" placeholder="Appuie pour écrire la bonne réponse" required></textarea>
+
+        <div class="input-group mb-4 w-100">
+            <label class="w-100 mb-1">Question</label>
+            {{ form_widget(form.question, {
+                attr: {
+                    class: 'form-control',
+                    rows: 4,
+                    placeholder: 'Écris ici l\'énoncé de l\'énigme'
+                }
+            }) }}
         </div>
-        <input type="submit" class="btn btn-primary mb-3" value="Enregistrer l'énigme">
-    </form>
-    <p class="creation_puzzle_main_text">
-        La réponse de l'utilisateur sera vérifiée par une IA afin d'éviter une mauvaise interprétation due à des fautes
-        d'orthographe ou à l'utilisation de synonymes.
-    </p>
+
+        <div class="input-group mb-4 w-100">
+            <label class="w-100 mb-1">Réponse attendue</label>
+            {{ form_widget(form.answer, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: 'Réponse que le joueur doit donner'
+                }
+            }) }}
+        </div>
+
+        <input type="submit" class="btn btn-primary mb-5" value="Enregistrer l'énigme">
+
+        {{ form_end(form) }}
+    </div>
 </div>
