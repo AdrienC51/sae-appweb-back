@@ -102,7 +102,7 @@ class Puzzle
 
     public function __construct()
     {
-        $this->hasStarteds = new ArrayCollection();
+        $this->starts= new ArrayCollection();
         $this->userAnswers = new ArrayCollection();
     }
 
@@ -254,19 +254,6 @@ class Puzzle
 
         return $this;
     }
-
-    public function getQuestion(): ?string
-    {
-        return $this->question;
-    }
-
-    public function setQuestion(string $question): static
-    {
-        $this->question = $question;
-
-        return $this;
-    }
-
     public function getTypeAnswer(): ?string
     {
         return $this->typeAnswer;
