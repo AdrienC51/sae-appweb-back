@@ -159,6 +159,10 @@
     },
     "require-dev": {
         "codeception/codeception": "^5.3",
+        "codeception/module-asserts": "^3.2",
+        "codeception/module-doctrine": "^3.3",
+        "codeception/module-phpbrowser": "*",
+        "codeception/module-symfony": "^3.8",
         "doctrine/doctrine-fixtures-bundle": "^4.1",
         "php-cs-fixer/shim": "^3.88",
         "phpro/grumphp-shim": "^2.15",
@@ -173,8 +177,6 @@
         "symfony/stopwatch": "7.3.*",
         "symfony/web-profiler-bundle": "7.3.*",
         "vincentlanglet/twig-cs-fixer": "^3.10",
-        "zenstruck/foundry": "^2.7",
-        "codeception/module-phpbrowser": "*",
-        "codeception/module-asserts": "*"
+        "zenstruck/foundry": "^2.7"
     }
 }
