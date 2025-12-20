@@ -83,4 +83,47 @@ class UserController extends AbstractController
 
         return $this->render('user/new.html.twig', ['form' => $form->createView()]);
     }
+
+    #[Route('/user/edit', name: 'app_user_edit')]
+    public function edit(Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $hasher): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (null === $user->getAddress()) {
+            $user->setAddress(new Address());
+        }
+
+        $form = $this->createForm(UserType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $cropped = $request->request->get('avatar_cropped');
+            if ($cropped) {
+                $user->setAvatar($cropped);
+            }
+
+            $plain = $form->get('plainPassword')->getData();
+            if ($plain) {
+                $user->setPassword($hasher->hashPassword($user, $plain));
+            }
+
+            $addr = $user->getAddress();
+            $allEmpty = $addr
+                && !trim((string) $addr->getCountry())
+                && !trim((string) $addr->getCity())
+                && !trim((string) $addr->getPostCode())
+                && !trim((string) $addr->getStreet());
+
+            $em->persist($user);
+            $em->flush();
+
+            return $this->redirect('localhost:5173/profile/me');
+        }
+
+        return $this->render('user/edit.html.twig', ['form' => $form->createView()]);
+    }
 }
