@@ -6,4 +6,10 @@ actor: UnitTester
 modules:
     enabled:
         - Asserts
+        - Symfony:
+              app_path : 'src'
+              env: 'test'
+        - Doctrine:
+              depends: Symfony
+              cleanup: true
 step_decorators: ~

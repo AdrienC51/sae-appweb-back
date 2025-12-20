@@ -7,4 +7,4 @@ foreach ($files as $file) {
         unlink($file);
     }
 }
-echo "Test database cleaned\n";
+echo "Test data cleaned\n";

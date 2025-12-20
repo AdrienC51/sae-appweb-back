@@ -121,9 +121,8 @@
         ],
         "test:codeception": [
             "codecept clean",
-            "bin/console --env=test doctrine:database:drop --force || true",
-            "bin/console --env=test doctrine:database:create",
-            "bin/console --env=test doctrine:schema:create",
+            "php bin/clean-data-test.php",
+            "php bin/console --env=test doctrine:schema:create",
             "codecept run"
         ],
         "auto-scripts": {
