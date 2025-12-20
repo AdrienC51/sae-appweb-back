@@ -80,55 +80,53 @@
         "symfony/polyfill-php82": "*"
     },
     "scripts": {
-      "start" : [
-        "Composer\\Config::disableProcessTimeout",
-        "symfony serve"
-      ],
-      "fix:csfixer": [
-        "php-cs-fixer fix"
-      ],
-      "test:csfixer" : [
-        "php-cs-fixer fix --dry-run"
-      ],
-      "test:phpstan" : [
-        "phpstan analyse"
-      ],
-      "test:twig" : [
-        "twig-cs-fixer lint"
-      ],
-      "fix:twig": [
-        "twig-cs-fixer lint --fix"
-      ],
-      "test:yaml" : [
-        "bin/console lint:yaml config"
-      ],
-      "test": [
-        "@test:csfixer",
-        "@test:phpstan",
-        "@test:twig",
-        "@test:yaml",
-        "@test:codeception"
-      ],
-      "fix" : [
-        "@fix:csfixer",
-        "@fix:twig"
-      ],
-      "db": [
-        "bin/console doctrine:database:drop --force --if-exists",
-        "bin/console doctrine:database:create",
-        "bin/console doctrine:migrations:migrate --no-interaction",
-        "bin/console doctrine:fixtures:load --no-interaction"
-      ],
-      "test:codeception": [
-        "codecept clean",
-        "bin/console --env=test doctrine:database:drop --force || true",
-        "bin/console --env=test doctrine:database:create",
-        "bin/console --env=test doctrine:schema:create",
-        "codecept run"
-      ],
-
-
-      "auto-scripts": {
+        "start": [
+            "Composer\\Config::disableProcessTimeout",
+            "symfony serve"
+        ],
+        "fix:csfixer": [
+            "php-cs-fixer fix"
+        ],
+        "test:csfixer": [
+            "php-cs-fixer fix --dry-run"
+        ],
+        "test:phpstan": [
+            "phpstan analyse"
+        ],
+        "test:twig": [
+            "twig-cs-fixer lint"
+        ],
+        "fix:twig": [
+            "twig-cs-fixer lint --fix"
+        ],
+        "test:yaml": [
+            "bin/console lint:yaml config"
+        ],
+        "test": [
+            "@test:csfixer",
+            "@test:phpstan",
+            "@test:twig",
+            "@test:yaml",
+            "@test:codeception"
+        ],
+        "fix": [
+            "@fix:csfixer",
+            "@fix:twig"
+        ],
+        "db": [
+            "bin/console doctrine:database:drop --force --if-exists",
+            "bin/console doctrine:database:create",
+            "bin/console doctrine:migrations:migrate --no-interaction",
+            "bin/console doctrine:fixtures:load --no-interaction"
+        ],
+        "test:codeception": [
+            "codecept clean",
+            "bin/console --env=test doctrine:database:drop --force || true",
+            "bin/console --env=test doctrine:database:create",
+            "bin/console --env=test doctrine:schema:create",
+            "codecept run"
+        ],
+        "auto-scripts": {
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
@@ -141,17 +139,16 @@
         ]
     },
     "scripts-descriptions": {
-      "start" : "Run Web server on symfony",
-      "fix:csfixer": "Fix PHP code with PHP CS Fixer",
-      "test:csfixer" : "Test PHP code with PHP CS Fixer",
-      "fix:twig": "Fix Twig code with twig CS Fixer",
-      "test:twig" : "Test Twig code with twig CS Fixer",
-      "test" : "Run all tests",
-      "fix": "Run all fix",
-      "db": "Drop, create database, run migrations and load fixtures"
+        "start": "Run Web server on symfony",
+        "fix:csfixer": "Fix PHP code with PHP CS Fixer",
+        "test:csfixer": "Test PHP code with PHP CS Fixer",
+        "fix:twig": "Fix Twig code with twig CS Fixer",
+        "test:twig": "Test Twig code with twig CS Fixer",
+        "test": "Run all tests",
+        "fix": "Run all fix",
+        "db": "Drop, create database, run migrations and load fixtures"
     },
-
-  "conflict": {
+    "conflict": {
         "symfony/symfony": "*"
     },
     "extra": {
@@ -161,6 +158,7 @@
         }
     },
     "require-dev": {
+        "codeception/codeception": "^5.3",
         "doctrine/doctrine-fixtures-bundle": "^4.1",
         "php-cs-fixer/shim": "^3.88",
         "phpro/grumphp-shim": "^2.15",
@@ -175,6 +173,8 @@
         "symfony/stopwatch": "7.3.*",
         "symfony/web-profiler-bundle": "7.3.*",
         "vincentlanglet/twig-cs-fixer": "^3.10",
-        "zenstruck/foundry": "^2.7"
+        "zenstruck/foundry": "^2.7",
+        "codeception/module-phpbrowser": "*",
+        "codeception/module-asserts": "*"
     }
 }
