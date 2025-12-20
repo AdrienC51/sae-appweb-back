@@ -5,6 +5,7 @@ namespace Tests\Unit;
 
 use App\Entity\Hunt;
 use App\Entity\Puzzle;
+use Doctrine\Common\Collections\ArrayCollection;
 use Tests\Support\UnitTester;
 
 class HuntTest extends \Codeception\Test\Unit
@@ -17,7 +18,7 @@ class HuntTest extends \Codeception\Test\Unit
     }
 
     // tests
-    public function testAddDuplicatedElementsToHunt() //Vérifie la logique mise en place pour qu'une hunt ne puisse pas avoir deux fois la même chasse/participation/TeamPlayer
+    public function testAddDuplicatedPuzzlesToHunt() //Vérifie la logique mise en place pour qu'une hunt ne puisse pas avoir deux fois la même chasse/participation/TeamPlayer
     {
         $hunt = new Hunt();
         $puzzle = new Puzzle();
@@ -26,6 +27,9 @@ class HuntTest extends \Codeception\Test\Unit
         $hunt -> addPuzzle($puzzle); //On tente de le rajouter une deuxième fois
 
         $this->assertEquals(1,$hunt->getPuzzles()->count(), "Une chasse ne peut pas contenir deux fois le même puzzle."); //On vérifie qu'un seul puzzle a été ajouté
+
+        // La logique de doublon pour TeamPlayer et Participation est identique à Puzzle.
+        // On teste ici Puzzle comme cas représentatif.
     }
 
     public function testRemovePuzzleNotInHunt() //Test essayant d'enlever un puzzle à une chasse qui ne le contient pas.
@@ -52,15 +56,17 @@ class HuntTest extends \Codeception\Test\Unit
         $this->assertEquals(0,$hunt->getPuzzles()->count(), "Le puzzle à été enlevé de la chasse.");
     }
 
-    /* Imaginons que seule l'entité Hunt existe. Le reste de l'application est inaccessible.
-    Quelles sont les règles métiers internes de l'entité Hunt ?
+    public function testConstructorInitialization(){
+        $hunt = new Hunt();
 
-    Contrainte d'unicité sur les puzzles d'une chasse. une chasse ne peut pas avoir deux fois le même puzzle.
+        $this->assertTrue($hunt->getPuzzles() instanceof ArrayCollection);
+        $this->assertTrue($hunt->getPuzzles()->count() === 0);
 
-    Pour pouvoir enlever un puzzle, on veut que ce dernier soit dans la chasse.
+        $this->assertTrue($hunt->getTeamPlayers() instanceof ArrayCollection);
+        $this->assertTrue($hunt->getTeamPlayers()->count() === 0);
 
-    Pareil pour les TeamPlayer et les participations
+        $this->assertTrue($hunt->getParticipations() instanceof ArrayCollection);
+        $this->assertTrue($hunt->getParticipations()->count() === 0);
 
-    Les collections puzzles, teamplayers et participations sont correctement initialisées.
-    */
+    }
 }
