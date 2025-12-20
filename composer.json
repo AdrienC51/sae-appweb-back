@@ -161,17 +161,13 @@
         }
     },
     "require-dev": {
-        "codeception/codeception": "^5.3",
-        "codeception/module-asserts": "^3.2",
-        "codeception/module-doctrine": "^3.3",
-        "codeception/module-symfony": "^3.7",
         "doctrine/doctrine-fixtures-bundle": "^4.1",
         "php-cs-fixer/shim": "^3.88",
         "phpro/grumphp-shim": "^2.15",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-beberlei-assert": "^2.0",
-        "phpunit/phpunit": "^12.3",
+        "phpunit/phpunit": "^11",
         "symfony/browser-kit": "7.3.*",
         "symfony/css-selector": "7.3.*",
         "symfony/debug-bundle": "7.3.*",
